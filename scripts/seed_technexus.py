@@ -84,23 +84,35 @@ def main():
         "account.group_account_invoice",
     ]
     gids = [gid for gid in (ref_id(ex, x) for x in group_xmlids) if gid]
+    mgr_warranty_gid = ref_id(ex, "technexus_bom_warranty.group_warranty_manager")
+    tech_warranty_gid = ref_id(ex, "technexus_bom_warranty.group_warranty_technician")
     team_users = [
-        ("Imad ATMANI", "imad@technexus.ma"),
-        ("Walid BENSALEH", "walid@technexus.ma"),
-        ("Haytam ELGUEROUA", "haytam@technexus.ma"),
+        ("Imad ATMANI", "imad@technexus.ma", mgr_warranty_gid),
+        ("Walid BENSALEH", "walid@technexus.ma", tech_warranty_gid),
+        ("Haytam ELGUEROUA", "haytam@technexus.ma", mgr_warranty_gid),
     ]
-    for uname, login in team_users:
+    for uname, login, warranty_gid in team_users:
         uid_existing = ex("res.users", "search", [["login", "=", login]], limit=1)
         if not uid_existing:
+            user_gids = list(gids)
+            if warranty_gid and warranty_gid not in user_gids:
+                user_gids.append(warranty_gid)
             uvals = {
                 "name": uname,
                 "login": login,
                 "email": login,
                 "password": "technexus123",
             }
-            if gids:
-                uvals["group_ids"] = [(6, 0, gids)]
+            if user_gids:
+                uvals["group_ids"] = [(6, 0, user_gids)]
             ex("res.users", "create", uvals)
+        elif warranty_gid:
+            rec = ex("res.users", "read", uid_existing, fields=["group_ids"])[0]
+            already_has_role = warranty_gid in rec["group_ids"] or (
+                mgr_warranty_gid and mgr_warranty_gid in rec["group_ids"]
+            )
+            if not already_has_role:
+                ex("res.users", "write", uid_existing, {"group_ids": [(4, warranty_gid)]})
     print("[OK] Utilisateurs du trinôme prêts (mot de passe initial : technexus123)")
 
     # 3. Partenaires (Clients & Fournisseurs)
@@ -202,6 +214,34 @@ def main():
                 },
             )
     print(f"[OK] {len(tmpls)} articles, services et tarifs fournisseurs synchronisés")
+
+    # 5b. Durées de garantie (si le module technexus_bom_warranty est déjà installé)
+    prod_fields = ex(
+        "product.template",
+        "fields_get",
+        ["warranty_supplier_months", "warranty_customer_months"],
+        attributes=["type"],
+    )
+    if "warranty_supplier_months" in prod_fields and "warranty_customer_months" in prod_fields:
+        supplier_warranties = {
+            "A1": 12,
+            "A2": 36,
+            "A3": 24,
+            "A4": 12,
+            "A5": 36,
+            "A6": 60,
+        }
+        customer_warranties = {
+            "PF1": 24,
+            "PF2": 24,
+        }
+        for code, months in supplier_warranties.items():
+            if code in tmpls:
+                ex("product.template", "write", [tmpls[code]], {"warranty_supplier_months": months})
+        for code, months in customer_warranties.items():
+            if code in tmpls:
+                ex("product.template", "write", [tmpls[code]], {"warranty_customer_months": months})
+        print("[OK] Durées de garantie fournisseur (A1-A6) et client (PF1-PF2) appliquées")
 
     # 6. Entrepôts WH (TechNexus Principal) et HA (edu_Nexus - Entrepôt 2)
     wh1 = ex("stock.warehouse", "search", [["code", "=", "WH"]], limit=1)
