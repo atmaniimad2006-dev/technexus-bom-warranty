@@ -1,0 +1,7 @@
+id,default_code,name,type,is_storable,sale_ok,purchase_ok,list_price,standard_price
+tn_prod_s1,S1,S1 - Carte Mère Gamer Assemblée,consu,True,False,False,1.0,5200.0
+tn_prod_s2,S2,S2 - Carte Mère Pro Assemblée,consu,True,False,False,1.0,2300.0
+tn_prod_pf1,PF1,PF1 - PC Portable Gamer Nitro 15,consu,True,True,False,9500.0,7000.0
+tn_prod_pf2,PF2,PF2 - PC Portable Pro EcoSlim,consu,True,True,False,5200.0,3200.0
+tn_prod_nexus_srv,IT-SRV-NEX,Serveur d'Entreprise Nexus Pro,consu,True,True,False,25000.0,18000.0
+tn_prod_workstation,IT-WS-CFG,Station de travail configurée,consu,True,True,False,15000.0,11000.0

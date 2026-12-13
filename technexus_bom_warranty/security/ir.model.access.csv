@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_passport_technician,technexus.hardware.passport.technician,model_technexus_hardware_passport,group_warranty_technician,1,1,1,0
+access_passport_manager,technexus.hardware.passport.manager,model_technexus_hardware_passport,group_warranty_manager,1,1,1,1
+access_component_technician,technexus.passport.component.technician,model_technexus_passport_component,group_warranty_technician,1,1,1,0
+access_component_manager,technexus.passport.component.manager,model_technexus_passport_component,group_warranty_manager,1,1,1,1
+access_claim_technician,technexus.warranty.claim.technician,model_technexus_warranty_claim,group_warranty_technician,1,1,1,0
+access_claim_manager,technexus.warranty.claim.manager,model_technexus_warranty_claim,group_warranty_manager,1,1,1,1

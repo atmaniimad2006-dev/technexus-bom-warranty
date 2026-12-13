@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_technexus_passport_list" model="ir.ui.view">
+        <field name="name">technexus.hardware.passport.list</field>
+        <field name="model">technexus.hardware.passport</field>
+        <field name="arch" type="xml">
+            <list string="Passeports Matériels As-Built" decoration-danger="risk_exposure_dh &gt; 0" decoration-success="risk_exposure_dh == 0 and state == 'active'">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="delivery_date"/>
+                <field name="customer_warranty_months" string="Gar. Client (m)"/>
+                <field name="coverage_pct" widget="progressbar"/>
+                <field name="risk_exposure_dh" sum="Total Risque" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="initial_margin" widget="monetary" options="{'currency_field': 'currency_id'}" optional="hide"/>
+                <field name="residual_margin" sum="Marge Résiduelle" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'exploded'" decoration-success="state == 'active'" decoration-muted="state == 'expired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_technexus_passport_form" model="ir.ui.view">
+        <field name="name">technexus.hardware.passport.form</field>
+        <field name="model">technexus.hardware.passport</field>
+        <field name="arch" type="xml">
+            <form string="Passeport Matériel As-Built">
+                <header>
+                    <button name="action_explode_bom" string="Éclater BoM (Multi-Niveaux)" type="object" class="btn-primary" invisible="state in ('active', 'expired')"/>
+                    <button name="action_activate" string="Activer Passeport" type="object" class="btn-primary" invisible="state != 'exploded'"/>
+                    <button name="action_set_expired" string="Marquer Expiré" type="object" invisible="state != 'active'" groups="technexus_bom_warranty.group_warranty_manager"/>
+                    <button name="action_reset_draft" string="Repasser en Brouillon" type="object" invisible="state == 'draft'" groups="technexus_bom_warranty.group_warranty_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,exploded,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_claims" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="claim_count" widget="statinfo" string="Sinistres SAV"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identification Matériel">
+                            <field name="serial_number" readonly="state in ('active', 'expired')"/>
+                            <field name="product_id" readonly="state in ('active', 'expired')"/>
+                            <field name="product_tmpl_id" invisible="1"/>
+                            <field name="bom_id" readonly="state in ('active', 'expired')"/>
+                            <field name="production_id"/>
+                        </group>
+                        <group string="Vente &amp; Couverture Commerciale">
+                            <field name="partner_id"/>
+                            <field name="sale_order_id"/>
+                            <field name="sale_line_id"/>
+                            <field name="delivery_date"/>
+                            <field name="customer_warranty_months"/>
+                            <field name="customer_warranty_end"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Radar Financier &amp; Exposition Garantie" col="4">
+                        <field name="sale_price"/>
+                        <field name="bom_total_cost"/>
+                        <field name="initial_margin"/>
+                        <field name="coverage_pct" widget="progressbar"/>
+                        <field name="covered_value"/>
+                        <field name="risk_exposure_dh" class="text-danger fw-bold"/>
+                        <field name="sav_cost_total"/>
+                        <field name="residual_margin" class="fw-bold"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Composants As-Built (Feuilles BoM)" name="components">
+                            <field name="component_line_ids" readonly="state in ('active', 'expired')">
+                                <list editable="bottom" decoration-danger="coverage_status == 'uncovered'" decoration-warning="coverage_status == 'partial_gap'" decoration-success="coverage_status == 'covered'">
+                                    <field name="component_id"/>
+                                    <field name="supplier_id"/>
+                                    <field name="qty"/>
+                                    <field name="unit_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="total_cost" sum="Coût BoM" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="supplier_warranty_months" string="Gar. Fourn. (m)"/>
+                                    <field name="supplier_warranty_end"/>
+                                    <field name="gap_months"/>
+                                    <field name="risk_exposure_dh" sum="Exposition Totale" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="coverage_status" widget="badge" decoration-danger="coverage_status == 'uncovered'" decoration-warning="coverage_status == 'partial_gap'" decoration-success="coverage_status == 'covered'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Demandes SAV &amp; Arbitrage" name="claims">
+                            <field name="claim_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="component_line_id"/>
+                                    <field name="incident_date"/>
+                                    <field name="months_since_delivery"/>
+                                    <field name="arbitration_decision" widget="badge"/>
+                                    <field name="net_company_cost" sum="Coût SAV" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Observations techniques d'assemblage ou conditions particulières..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_technexus_passport_search" model="ir.ui.view">
+        <field name="name">technexus.hardware.passport.search</field>
+        <field name="model">technexus.hardware.passport</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un Passeport">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <filter string="Risque Garantie &gt; 0 DH" name="at_risk" domain="[('risk_exposure_dh', '&gt;', 0)]"/>
+                <filter string="Actifs" name="active_passports" domain="[('state', '=', 'active')]"/>
+                <filter string="Avec SAV" name="with_claims" domain="[('claim_ids', '!=', False)]"/>
+                <group>
+                    <filter string="Produit" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Client" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Statut" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_technexus_passport_kanban" model="ir.ui.view">
+        <field name="name">technexus.hardware.passport.kanban</field>
+        <field name="model">technexus.hardware.passport</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1">
+                <field name="currency_id"/>
+                <field name="risk_exposure_dh"/>
+                <field name="coverage_pct"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between mb-1">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="label_selection" options="{'classes': {'draft': 'secondary', 'exploded': 'info', 'active': 'success', 'expired': 'dark'}}"/>
+                        </div>
+                        <div class="text-muted small mb-1">
+                            S/N : <field name="serial_number"/>
+                        </div>
+                        <div class="fw-semibold mb-1">
+                            <field name="product_id"/>
+                        </div>
+                        <div class="small mb-2">
+                            Client : <field name="partner_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-1 small">
+                            <span>Couverture : <field name="coverage_pct"/>%</span>
+                            <span class="text-danger fw-bold">
+                                Risque : <field name="risk_exposure_dh" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_technexus_passport_component_graph" model="ir.ui.view">
+        <field name="name">technexus.passport.component.graph</field>
+        <field name="model">technexus.passport.component</field>
+        <field name="arch" type="xml">
+            <graph string="Exposition Risque par Fournisseur" type="bar">
+                <field name="supplier_id"/>
+                <field name="component_id"/>
+                <field name="risk_exposure_dh" type="measure"/>
+                <field name="total_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_technexus_passport_component_list" model="ir.ui.view">
+        <field name="name">technexus.passport.component.list</field>
+        <field name="model">technexus.passport.component</field>
+        <field name="arch" type="xml">
+            <list string="Analyse Exposition Composants">
+                <field name="passport_id"/>
+                <field name="component_id"/>
+                <field name="supplier_id"/>
+                <field name="total_cost" sum="Total Coût" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="supplier_warranty_months"/>
+                <field name="gap_months"/>
+                <field name="risk_exposure_dh" sum="Total Risque" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="coverage_status" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_technexus_passport" model="ir.actions.act_window">
+        <field name="name">Passeports Matériels</field>
+        <field name="res_model">technexus.hardware.passport</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_technexus_passport_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un premier Passeport Matériel As-Built
+            </p>
+            <p>
+                Éclatez la nomenclature multi-niveaux d'un PC assemblé pour détecter les écarts de garantie fournisseur et quantifier l'exposition financière de TechNexus.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_technexus_risk_analysis" model="ir.actions.act_window">
+        <field name="name">Analyse Exposition Risque</field>
+        <field name="res_model">technexus.passport.component</field>
+        <field name="view_mode">graph,list</field>
+    </record>
+</odoo>

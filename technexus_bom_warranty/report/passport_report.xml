@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_technexus_passport" model="ir.actions.report">
+        <field name="name">Certificat de Garantie As-Built</field>
+        <field name="model">technexus.hardware.passport</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">technexus_bom_warranty.report_hardware_passport</field>
+        <field name="report_file">technexus_bom_warranty.report_hardware_passport</field>
+        <field name="print_report_name">'Certificat_Garantie_%s' % (object.serial_number or object.name)</field>
+        <field name="binding_model_id" ref="model_technexus_hardware_passport"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_hardware_passport">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="border-bottom pb-2 mb-3">
+                            <h2 class="text-primary mb-1">Certificat de Garantie As-Built &amp; Exposition Risque</h2>
+                            <p class="text-muted mb-0">
+                                Référence Passeport : <strong t-field="doc.name"/> |
+                                N° de Série : <strong t-field="doc.serial_number"/>
+                            </p>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Client B2B :</strong>
+                                <div t-if="doc.partner_id" t-field="doc.partner_id" t-options='{"widget": "contact", "fields": ["name", "address", "phone", "email"], "no_marker": true}'/>
+                                <div t-else="">Non renseigné</div>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <th>Produit Fini :</th>
+                                        <td><span t-field="doc.product_id.display_name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Nomenclature :</th>
+                                        <td><span t-field="doc.bom_id.display_name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.sale_order_id">
+                                        <th>Commande :</th>
+                                        <td><span t-field="doc.sale_order_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Livraison :</th>
+                                        <td><span t-field="doc.delivery_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Garantie Client :</th>
+                                        <td>
+                                            <span t-field="doc.customer_warranty_months"/> mois
+                                            (jusqu'au <span t-field="doc.customer_warranty_end"/>)
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-2">Synthèse Financière &amp; Couverture Fournisseurs</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-end">Prix de Vente</th>
+                                    <th class="text-end">Coût BoM</th>
+                                    <th class="text-end">Marge Initiale</th>
+                                    <th class="text-end">Couverture (%)</th>
+                                    <th class="text-end">Exposition Risque</th>
+                                    <th class="text-end">Coût SAV Interne</th>
+                                    <th class="text-end">Marge Résiduelle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-end"><span t-field="doc.sale_price" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.bom_total_cost" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.initial_margin" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-out="'%.1f' % (doc.coverage_pct or 0.0)"/> %</td>
+                                    <td class="text-end text-danger fw-bold"><span t-field="doc.risk_exposure_dh" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.sav_cost_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end fw-bold"><span t-field="doc.residual_margin" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mb-2">Nomenclature Éclatée — Détail des Garanties Composants</h4>
+                        <table class="table table-sm table-striped mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Composant</th>
+                                    <th>Fournisseur</th>
+                                    <th class="text-end">Qté</th>
+                                    <th class="text-end">Coût Total</th>
+                                    <th class="text-end">Gar. Fourn.</th>
+                                    <th class="text-end">Écart</th>
+                                    <th class="text-end">Risque</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.component_line_ids" t-as="line">
+                                    <td><span t-field="line.component_id.display_name"/></td>
+                                    <td><span t-field="line.supplier_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.qty"/></td>
+                                    <td class="text-end"><span t-field="line.total_cost" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="line.supplier_warranty_months"/> m</td>
+                                    <td class="text-end"><span t-field="line.gap_months"/> m</td>
+                                    <td class="text-end"><span t-field="line.risk_exposure_dh" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td><span t-field="line.coverage_status"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="doc.claim_ids">
+                            <h4 class="mb-2">Historique des Demandes SAV &amp; Arbitrage</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Réf. SAV</th>
+                                        <th>Composant</th>
+                                        <th>Date Panne</th>
+                                        <th>Mois</th>
+                                        <th>Arbitrage</th>
+                                        <th class="text-end">Coût Net TechNexus</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="doc.claim_ids" t-as="cl">
+                                        <td><span t-field="cl.name"/></td>
+                                        <td><span t-field="cl.component_line_id.component_id.display_name"/></td>
+                                        <td><span t-field="cl.incident_date"/></td>
+                                        <td><span t-field="cl.months_since_delivery"/></td>
+                                        <td><span t-field="cl.arbitration_decision"/></td>
+                                        <td class="text-end"><span t-field="cl.net_company_cost" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                        <td><span t-field="cl.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

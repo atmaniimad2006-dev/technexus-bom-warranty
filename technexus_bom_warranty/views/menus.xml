@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_technexus_warranty_root"
+        name="Garanties &amp; Passeports"
+        sequence="45"
+    />
+
+    <menuitem
+        id="menu_technexus_passport"
+        name="Passeports Matériels"
+        parent="menu_technexus_warranty_root"
+        action="action_technexus_passport"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_technexus_claim"
+        name="Demandes SAV &amp; Arbitrage"
+        parent="menu_technexus_warranty_root"
+        action="action_technexus_claim"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_technexus_risk_analysis"
+        name="Analyse Exposition Risque"
+        parent="menu_technexus_warranty_root"
+        action="action_technexus_risk_analysis"
+        sequence="30"
+    />
+</odoo>

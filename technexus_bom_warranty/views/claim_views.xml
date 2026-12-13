@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_technexus_claim_list" model="ir.ui.view">
+        <field name="name">technexus.warranty.claim.list</field>
+        <field name="model">technexus.warranty.claim</field>
+        <field name="arch" type="xml">
+            <list string="Demandes SAV &amp; Arbitrage" decoration-danger="arbitration_decision == 'internal_coverage'" decoration-success="arbitration_decision == 'supplier_rma'">
+                <field name="name"/>
+                <field name="passport_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="component_line_id"/>
+                <field name="supplier_id"/>
+                <field name="incident_date"/>
+                <field name="months_since_delivery"/>
+                <field name="arbitration_decision" widget="badge" decoration-success="arbitration_decision == 'supplier_rma'" decoration-danger="arbitration_decision == 'internal_coverage'" decoration-warning="arbitration_decision == 'out_of_warranty'"/>
+                <field name="net_company_cost" sum="Coût Net TechNexus" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_technexus_claim_form" model="ir.ui.view">
+        <field name="name">technexus.warranty.claim.form</field>
+        <field name="model">technexus.warranty.claim</field>
+        <field name="arch" type="xml">
+            <form string="Demande SAV &amp; Arbitrage">
+                <header>
+                    <button name="action_diagnose" string="Valider Diagnostic" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_arbitrate" string="Arbitrer SAV" type="object" class="btn-primary" invisible="state not in ('draft', 'diagnosed')" groups="technexus_bom_warranty.group_warranty_manager"/>
+                    <button name="action_close" string="Clôturer Dossier" type="object" class="btn-secondary" invisible="state != 'arbitrated'" groups="technexus_bom_warranty.group_warranty_manager"/>
+                    <button name="action_reset_draft" string="Remettre en Brouillon" type="object" invisible="state == 'draft'" groups="technexus_bom_warranty.group_warranty_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,diagnosed,arbitrated,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Passeport &amp; Composant Défaillant">
+                            <field name="passport_id" readonly="state in ('arbitrated', 'closed')"/>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="component_line_id" readonly="state in ('arbitrated', 'closed')"/>
+                            <field name="supplier_id"/>
+                        </group>
+                        <group string="Incident &amp; Arbitrage Automatique">
+                            <field name="incident_date" readonly="state in ('arbitrated', 'closed')"/>
+                            <field name="months_since_delivery"/>
+                            <field name="arbitration_decision" widget="badge" decoration-success="arbitration_decision == 'supplier_rma'" decoration-danger="arbitration_decision == 'internal_coverage'" decoration-warning="arbitration_decision == 'out_of_warranty'"/>
+                            <field name="net_company_cost" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Diagnostic Technique">
+                        <field name="symptom" placeholder="Décrire la panne constatée..."/>
+                        <field name="diagnostic_notes" placeholder="Résultat des tests matériels et décision SAV..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_technexus_claim_search" model="ir.ui.view">
+        <field name="name">technexus.warranty.claim.search</field>
+        <field name="model">technexus.warranty.claim</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un dossier SAV">
+                <field name="name"/>
+                <field name="passport_id"/>
+                <field name="partner_id"/>
+                <field name="supplier_id"/>
+                <filter string="Prise en Charge Interne" name="internal_cost" domain="[('arbitration_decision', '=', 'internal_coverage')]"/>
+                <filter string="RMA Fournisseur" name="supplier_rma" domain="[('arbitration_decision', '=', 'supplier_rma')]"/>
+                <filter string="Hors Garantie" name="out_warranty" domain="[('arbitration_decision', '=', 'out_of_warranty')]"/>
+                <group>
+                    <filter string="Décision d'Arbitrage" name="group_decision" context="{'group_by': 'arbitration_decision'}"/>
+                    <filter string="Fournisseur" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
+                    <filter string="Statut" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_technexus_claim_kanban" model="ir.ui.view">
+        <field name="name">technexus.warranty.claim.kanban</field>
+        <field name="model">technexus.warranty.claim</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1">
+                <field name="currency_id"/>
+                <field name="net_company_cost"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between mb-1">
+                            <field name="name" class="fw-bold"/>
+                            <field name="arbitration_decision" widget="label_selection" options="{'classes': {'supplier_rma': 'success', 'internal_coverage': 'danger', 'out_of_warranty': 'warning'}}"/>
+                        </div>
+                        <div class="small text-muted">
+                            Passeport : <field name="passport_id"/>
+                        </div>
+                        <div class="fw-semibold">
+                            <field name="component_line_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-1 mt-1 small">
+                            <span>Mois : <field name="months_since_delivery"/></span>
+                            <span class="fw-bold">
+                                Coût : <field name="net_company_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_technexus_claim" model="ir.actions.act_window">
+        <field name="name">Demandes SAV &amp; Arbitrage</field>
+        <field name="res_model">technexus.warranty.claim</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_technexus_claim_search"/>
+    </record>
+</odoo>

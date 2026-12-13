@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_technexus_hardware_passport" model="ir.sequence">
+            <field name="name">Passeport Matériel TechNexus</field>
+            <field name="code">technexus.hardware.passport</field>
+            <field name="prefix">PASS/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_technexus_warranty_claim" model="ir.sequence">
+            <field name="name">Demande SAV TechNexus</field>
+            <field name="code">technexus.warranty.claim</field>
+            <field name="prefix">SAV/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

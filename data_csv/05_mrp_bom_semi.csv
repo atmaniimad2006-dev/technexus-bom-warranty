@@ -1,0 +1,5 @@
+id,code,product_tmpl_id/id,product_qty,type,bom_line_ids/product_id,bom_line_ids/product_qty
+tn_bom_s1,BOM-S1,tn_prod_s1,1.0,normal,"[A2] A2 - Processeur Intel Core i7",1.0
+,,,,"","[A3] A3 - Puce Graphique RTX 4060",1.0
+tn_bom_s2,BOM-S2,tn_prod_s2,1.0,normal,"[A5] A5 - Processeur Intel Core i5",1.0
+,,,,"","[A6] A6 - Barrette Mémoire RAM 16Go",2.0

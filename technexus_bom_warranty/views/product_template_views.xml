@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_warranty" model="ir.ui.view">
+        <field name="name">product.template.form.technexus.warranty</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_standard_price']" position="after">
+                <group string="Garanties TechNexus (BoM &amp; SAV)" name="group_technexus_warranty" invisible="type == 'service'">
+                    <field name="warranty_supplier_months" invisible="not purchase_ok"/>
+                    <field name="warranty_customer_months" invisible="not sale_ok"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

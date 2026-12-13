@@ -1,0 +1,11 @@
+id,name,is_company,customer_rank,supplier_rank,street,city,country_id/id,email,phone
+tn_partner_atlas,Atlas Tech Distribution SARL,True,1,0,"Boulevard Zerktouni, Immeuble Horizon",Casablanca,base.ma,contact@atlastech.ma,+212 522 10 20 30
+tn_partner_techmaroc,TechMaroc SA,True,1,0,Technopark Casablanca,Casablanca,base.ma,achat@techmaroc.ma,+212 522 30 40 50
+tn_partner_cisco,Cisco Systems MENA,True,1,1,Casablanca Nearshore Park,Casablanca,base.ma,mena@cisco-partner.ma,+212 522 50 60 70
+tn_partner_assalam,assalam,True,1,0,Quartier Administratif,Khouribga,base.ma,contact@assalam.ma,+212 523 40 50 60
+tn_partner_displaytech,DisplayTech Maroc,True,0,1,Zone Industrielle Sapino,Casablanca,base.ma,sales@displaytech.ma,+212 522 71 81 91
+tn_partner_intel,Intel Corporation Maroc,True,0,1,Marina Center,Casablanca,base.ma,orders@intel-maroc.ma,+212 522 72 82 92
+tn_partner_nvidia,Nvidia Tech SARL,True,0,1,Sidi Maarouf,Casablanca,base.ma,distribution@nvidia-tech.ma,+212 522 73 83 93
+tn_partner_kingston,Kingston Memory SARL,True,0,1,Ain Sebaa,Casablanca,base.ma,b2b@kingston-maroc.ma,+212 522 74 84 94
+tn_partner_dell,Dell Maroc,True,0,1,Casanearshore,Casablanca,base.ma,enterprise@dell-maroc.ma,+212 522 75 85 95
+tn_partner_disty,Disty Technologies,True,0,1,Bd Abdelmoumen,Casablanca,base.ma,commandes@disty.ma,+212 522 76 86 96

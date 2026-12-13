@@ -1,0 +1,11 @@
+product_tmpl_id/id,partner_id/id,price,min_qty,delay
+tn_prod_a1,tn_partner_displaytech,1800.0,1.0,2
+tn_prod_a2,tn_partner_intel,2800.0,1.0,2
+tn_prod_a3,tn_partner_nvidia,2400.0,1.0,2
+tn_prod_a4,tn_partner_displaytech,900.0,1.0,2
+tn_prod_a5,tn_partner_intel,1500.0,1.0,2
+tn_prod_a6,tn_partner_kingston,400.0,1.0,1
+tn_prod_net_rtr,tn_partner_dell,180.0,1.0,2
+tn_prod_net_cbl,tn_partner_cisco,15.0,1.0,1
+tn_prod_net_rj45,tn_partner_cisco,10.0,1.0,1
+tn_prod_net_hub,tn_partner_disty,25.0,1.0,2

@@ -1,0 +1,5 @@
+id,code,product_tmpl_id/id,product_qty,type,bom_line_ids/product_id,bom_line_ids/product_qty
+tn_bom_pf1,BOM-PF1,tn_prod_pf1,1.0,normal,"[S1] S1 - Carte Mère Gamer Assemblée",1.0
+,,,,"","[A1] A1 - Châssis & Écran 144Hz",1.0
+tn_bom_pf2,BOM-PF2,tn_prod_pf2,1.0,normal,"[S2] S2 - Carte Mère Pro Assemblée",1.0
+,,,,"","[A4] A4 - Châssis & Écran 60Hz",1.0

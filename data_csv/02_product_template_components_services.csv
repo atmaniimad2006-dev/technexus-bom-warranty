@@ -1,0 +1,13 @@
+id,default_code,name,type,is_storable,sale_ok,purchase_ok,list_price,standard_price
+tn_prod_a1,A1,A1 - Châssis & Écran 144Hz,consu,True,False,True,1.0,1800.0
+tn_prod_a2,A2,A2 - Processeur Intel Core i7,consu,True,False,True,1.0,2800.0
+tn_prod_a3,A3,A3 - Puce Graphique RTX 4060,consu,True,False,True,1.0,2400.0
+tn_prod_a4,A4,A4 - Châssis & Écran 60Hz,consu,True,False,True,1.0,900.0
+tn_prod_a5,A5,A5 - Processeur Intel Core i5,consu,True,False,True,1.0,1500.0
+tn_prod_a6,A6,A6 - Barrette Mémoire RAM 16Go,consu,True,False,True,1.0,400.0
+tn_prod_srv_audit,SRV-AUDIT,Audit des Systèmes d'Information,service,False,True,False,5000.0,0.0
+tn_prod_srv_erp,SRV-ERP,Intégration et Paramétrage ERP,service,False,True,False,4500.0,0.0
+tn_prod_net_rtr,NET-RTR,Routeur Réseau,consu,True,True,True,250.0,180.0
+tn_prod_net_cbl,NET-CBL,Cables,consu,True,True,True,30.0,15.0
+tn_prod_net_rj45,NET-RJ45,Câbles Réseau RJ45,consu,True,False,True,15.0,10.0
+tn_prod_net_hub,NET-HUB,HUB,consu,True,True,True,40.0,25.0
