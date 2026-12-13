@@ -13,7 +13,7 @@ Permet :
 - L'édition d'un Certificat de Garantie As-Built & Exposition Risque en PDF (QWeb).
     """,
     'author': 'Imad ATMANI, Walid BENSALEH, Haytam ELGUEROUA — ENSA Khouribga',
-    'website': 'https://technexus.ma',
+    'website': 'https://github.com/atmaniimad2006-dev/technexus-bom-warranty',
     'depends': [
         'base',
         'mail',
